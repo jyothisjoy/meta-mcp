@@ -1098,36 +1098,22 @@ final class ElementorSupport {
 	 * When Elementor Pro is not loaded there is nothing reading the option, so
 	 * it is left alone.
 	 *
+	 * The rebuild lifts Polylang's language filter, which would otherwise drop
+	 * every template and snippet outside the request's language from the
+	 * cache; see ConditionsCacheSupport.
+	 *
 	 * @return bool True when the cache was regenerated.
 	 */
 	public static function flush_conditions_cache(): bool {
-		$manager = self::conditions_manager();
-
-		if ( ! $manager || ! method_exists( $manager, 'get_cache' ) ) {
-			return false;
-		}
-
-		try {
-			$cache = $manager->get_cache();
-
-			if ( ! is_object( $cache ) || ! method_exists( $cache, 'regenerate' ) ) {
-				return false;
-			}
-
-			$cache->regenerate();
-		} catch ( \Throwable $e ) {
-			return false;
-		}
-
-		return true;
+		return ConditionsCacheSupport::rebuild()['rebuilt'];
 	}
 
 	/**
-	 * Returns Elementor Pro's Theme Builder conditions manager, when loaded.
+	 * Returns Elementor Pro's Theme Builder module, when loaded.
 	 *
-	 * @return object|null The conditions manager.
+	 * @return object|null The module.
 	 */
-	public static function conditions_manager(): ?object {
+	public static function theme_builder_module(): ?object {
 		if ( ! class_exists( '\ElementorPro\Plugin' ) ) {
 			return null;
 		}
@@ -1141,10 +1127,25 @@ final class ElementorSupport {
 
 			$theme_builder = $plugin->modules_manager->get_modules( 'theme-builder' );
 
-			if ( ! is_object( $theme_builder ) || ! method_exists( $theme_builder, 'get_conditions_manager' ) ) {
-				return null;
-			}
+			return is_object( $theme_builder ) ? $theme_builder : null;
+		} catch ( \Throwable $e ) {
+			return null;
+		}
+	}
 
+	/**
+	 * Returns Elementor Pro's Theme Builder conditions manager, when loaded.
+	 *
+	 * @return object|null The conditions manager.
+	 */
+	public static function conditions_manager(): ?object {
+		$theme_builder = self::theme_builder_module();
+
+		if ( ! $theme_builder || ! method_exists( $theme_builder, 'get_conditions_manager' ) ) {
+			return null;
+		}
+
+		try {
 			$manager = $theme_builder->get_conditions_manager();
 
 			return is_object( $manager ) ? $manager : null;

@@ -4,7 +4,7 @@ Tags:              mcp, ai, abilities-api, model-context-protocol, menus, elemen
 Requires at least: 6.9
 Tested up to:      7.0
 Requires PHP:      7.4
-Stable tag:        1.8.0
+Stable tag:        1.8.1
 License:           GPL-2.0-or-later
 License URI:       https://spdx.org/licenses/GPL-2.0-or-later.html
 
@@ -27,7 +27,7 @@ This plugin is not distributed through WordPress.org. Its `Update URI` points at
 
 **Content editing (added in this fork):**
 
-A second MCP server at `/wp-json/mcp/wp-content` exposes up to 84 first-class tools:
+A second MCP server at `/wp-json/mcp/wp-content` exposes up to 85 first-class tools:
 
 * **Content** – Query, read, create, update, publish, schedule and delete posts of any post type, plus custom fields (including underscore-prefixed fields an administrator allowlists), media uploads, in-place media file replacement that keeps the attachment id and URL, and media alt text, titles and captions (with a "missing alt text" listing). Resolve page URLs to post ids.
 * **Taxonomy terms** – List, read, create, rename, move and delete categories, tags and custom taxonomy terms, with their Polylang language and translations.
@@ -40,7 +40,7 @@ A second MCP server at `/wp-json/mcp/wp-content` exposes up to 84 first-class to
 * **Polylang and Polylang Pro** – Languages, per-post language assignment, linking translations, creating a translation that carries over terms, meta and the Elementor layout, term translations, on-demand structure sync, and string translations (Strings translations screen).
 * **SEO (Rank Math or Yoast SEO)** – Read and write per-page SEO titles, descriptions, focus keywords, canonicals, robots and social fields on up to 100 posts in one call, find pages whose own robots or canonical override the site defaults, change the plugin's settings, and regenerate the XML sitemaps. With Yoast, each post's indexable is rebuilt after a write so the front end shows the change immediately.
 * **Redirects** – List, create (singly or in bulk, exact or regex, 301/302/307/308 or 410), edit, enable, disable and delete redirect rules, in the Redirection plugin or Rank Math's Redirections module, whichever the site uses.
-* **Elementor Custom Code** – List, read, create and edit Elementor Pro Custom Code snippets, including their code, location, priority and display conditions.
+* **Elementor Custom Code** – List, read, create and edit Elementor Pro Custom Code snippets, including their code, location, priority and display conditions. Check and rebuild Elementor Pro's conditions cache, which is repaired automatically when a save in another language leaves snippets or templates out of it.
 * **Site** – Read and change the Site Title, Tagline, homepage and other General/Reading settings from a fixed allowlist, and purge the page cache (LiteSpeed, WP Rocket, W3 Total Cache, WP Super Cache, SiteGround) and Elementor's CSS. Read a site health summary (versions, available updates, plugins, search engine visibility, cron, caching), and read and change LiteSpeed Cache settings, with credentials always redacted.
 * **Form submissions** – Read Elementor Pro form submissions. Switched off by default, because submissions hold visitors' personal details.
 
@@ -75,6 +75,12 @@ Yes. Those classic menus have their own set of tools, because a menu item stores
 No. The content tools work on any WordPress site. The Elementor and Polylang tools activate only when those plugins are present; call the `content-integrations-status` tool to see what a given site supports.
 
 == Changelog ==
+
+= 1.8.1 =
+* Fixed: Elementor Custom Code snippets, headers, footers and popups could stop printing site-wide a day or two after being published, although their settings were unchanged. Elementor Pro prints them only from a saved list (the conditions cache), and rebuilds that list with a query Polylang limits to the current language. Saving any template while a language was selected (the Elementor editor on a translated template, wp-admin with the language filter on) left out every template and snippet in other languages or with no language. Rebuilds made by this plugin now lift that filter.
+* Added a guard that runs on every request, not only MCP ones: when anything writes the conditions cache and leaves out published templates or snippets that have display conditions, the cache is rebuilt in every language at the end of that request. Each repair is recorded with the time, the Polylang language active at the write, the request and the user. Turn it off with the `meta_mcp_conditions_cache_guard` filter.
+* Added `elementor-conditions-cache`: lists the templates and snippets missing from the cache and the recent repairs, and with `rebuild` true rebuilds it and purges the page cache.
+* `site-health` reports the state of the conditions cache and warns when anything is missing from it.
 
 = 1.8.0 =
 * The SEO abilities (`seo-get-posts`, `seo-update-posts`, `seo-get-settings`, `seo-update-settings`, `seo-regenerate-sitemap`) now also work with Yoast SEO. Without a `provider` input they use whichever is active (Rank Math when both are); every result says which `provider` it used. Yoast's robots, canonical, social and cornerstone fields are written to its own meta keys and the post's indexable is rebuilt, so the page head changes straight away; settings go through Yoast's own option validation.

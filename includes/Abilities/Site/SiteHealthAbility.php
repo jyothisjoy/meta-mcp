@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace WP\MCP\Abilities\Site;
 
 use WP\MCP\Abilities\Support\AbilityRegistrar;
+use WP\MCP\Abilities\Support\ConditionsCacheSupport;
 use WP\MCP\Abilities\Support\ContentSupport;
+use WP\MCP\Abilities\Support\ElementorSupport;
 use WP_Error;
 
 // Exit if accessed directly.
@@ -64,6 +66,7 @@ final class SiteHealthAbility {
 						'plugin_summary' => array( 'type' => 'object' ),
 						'mu_plugins'  => array( 'type' => 'integer' ),
 						'tests'       => array( 'type' => 'array' ),
+						'elementor_conditions_cache' => array( 'type' => 'object' ),
 						'warnings'    => array( 'type' => 'array' ),
 						'error'       => array( 'type' => 'string' ),
 						'error_code'  => array( 'type' => 'string' ),
@@ -145,6 +148,27 @@ final class SiteHealthAbility {
 
 			if ( $result['plugin_summary']['updates_available'] > 0 ) {
 				$warnings[] = sprintf( '%d plugin update(s) available.', $result['plugin_summary']['updates_available'] );
+			}
+		}
+
+		if ( ElementorSupport::is_pro_active() ) {
+			$conditions                           = ConditionsCacheSupport::inspect();
+			$repairs                              = ConditionsCacheSupport::repairs();
+			$result['elementor_conditions_cache'] = array(
+				'healthy'        => $conditions['healthy'],
+				'expected_count' => $conditions['expected_count'],
+				'cached_count'   => $conditions['cached_count'],
+				'missing'        => count( $conditions['missing'] ) + count( $conditions['wrong_location'] ),
+				'guard_enabled'  => ConditionsCacheSupport::guard_enabled(),
+				'repairs_logged' => count( $repairs ),
+				'last_repair'    => $repairs[0]['time'] ?? '',
+			);
+
+			if ( ! $conditions['healthy'] ) {
+				$warnings[] = sprintf(
+					'%d Elementor template(s) or Custom Code snippet(s) with display conditions are missing from Elementor Pro\'s conditions cache and are not printing. Run elementor-conditions-cache with rebuild true.',
+					$result['elementor_conditions_cache']['missing']
+				);
 			}
 		}
 

@@ -33,6 +33,7 @@ use WP\MCP\Abilities\Content\UploadMediaAbility;
 use WP\MCP\Abilities\Elementor\ElementorGetKitAbility;
 use WP\MCP\Abilities\Elementor\ElementorUpdateKitAbility;
 use WP\MCP\Abilities\Elementor\GetCustomCodeAbility;
+use WP\MCP\Abilities\Elementor\ElementorConditionsCacheAbility;
 use WP\MCP\Abilities\Elementor\GetElementorConditionsAbility;
 use WP\MCP\Abilities\Elementor\GetElementorDataAbility;
 use WP\MCP\Abilities\Elementor\GetElementorStructureAbility;
@@ -189,6 +190,7 @@ final class ContentAbilities {
 			ListElementorTemplatesAbility::class,
 			GetElementorConditionsAbility::class,
 			SetElementorConditionsAbility::class,
+			ElementorConditionsCacheAbility::class,
 			ElementorGetKitAbility::class,
 			ElementorUpdateKitAbility::class,
 		),
@@ -246,6 +248,11 @@ final class ContentAbilities {
 		if ( is_admin() ) {
 			\WP\MCP\Admin\SettingsPage::bootstrap();
 		}
+
+		// Repairs Elementor Pro's conditions cache when any write - wp-admin, the
+		// editor, cron or MCP - leaves templates or snippets out of it. Not
+		// tied to the MCP settings: the breaking writes rarely come from MCP.
+		\WP\MCP\Abilities\Support\ConditionsCacheSupport::register();
 
 		add_action( 'wp_abilities_api_categories_init', array( AbilityRegistrar::class, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( self::class, 'register_abilities' ) );
