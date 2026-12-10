@@ -30,7 +30,7 @@ final class ListRedirectsAbility {
 			'redirects-list',
 			array(
 				'label'               => 'List Redirects',
-				'description'         => 'List the site\'s redirect rules, from the Redirection plugin or Rank Math → Redirections (provider picks one when both are active), with their source, target, status code, regex flag, hit count and whether they are enabled, plus the redirect groups (Redirection only). Filter by source or target text (partial match), title, group, enabled/disabled, regex or status code. Use it to find a rule\'s id before redirects-update or redirects-delete, or to check a source is not already redirected.',
+				'description'         => 'List the site\'s redirect rules, from the Redirection plugin, Rank Math → Redirections or Yoast SEO Premium → Redirects (provider picks one when several are active), with their source, target, status code, regex flag, hit count (Yoast keeps none) and whether they are enabled, plus the redirect groups (Redirection only). Filter by source or target text (partial match), title, group, enabled/disabled, regex or status code. Use it to find a rule\'s id before redirects-update or redirects-delete, or to check a source is not already redirected.',
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(

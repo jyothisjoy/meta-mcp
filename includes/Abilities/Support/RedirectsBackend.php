@@ -17,8 +17,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Class - RedirectsBackend
  *
- * A site keeps its redirects in the Redirection plugin or in Rank Math's
- * Redirections module (or, rarely, both). The redirect abilities speak one
+ * A site keeps its redirects in the Redirection plugin, in Rank Math's
+ * Redirections module or in Yoast SEO Premium's redirect manager (or, rarely,
+ * more than one). The redirect abilities speak one
  * format and leave the storage to a backend class with the same static methods:
  *
  *   provider(), is_active(), version(), require_active(), require_cap( $action ),
@@ -26,9 +27,9 @@ defined( 'ABSPATH' ) || exit;
  *   prepare( $rule, $existing_id ), create( $prepared, $enabled ),
  *   update( $id, $prepared ), set_enabled( $id, $enabled ), delete( $id ).
  *
- * Without a `provider` input the one that is active is used; when both are,
- * Redirection (the one the abilities were first written for) unless the input
- * says otherwise.
+ * Without a `provider` input the one that is active is used; when several are,
+ * the first in PROVIDERS order (Redirection, then Rank Math, then Yoast) unless
+ * the input says otherwise.
  */
 final class RedirectsBackend {
 
@@ -102,6 +103,7 @@ final class RedirectsBackend {
 	private const PROVIDERS = array(
 		'redirection' => RedirectionSupport::class,
 		'rank_math'   => RankMathRedirectsSupport::class,
+		'yoast'       => YoastRedirectsSupport::class,
 	);
 
 	/**
@@ -116,7 +118,7 @@ final class RedirectsBackend {
 	/**
 	 * Whether any redirect manager is usable.
 	 *
-	 * @return bool True when Redirection or Rank Math's Redirections module is active.
+	 * @return bool True when Redirection, Rank Math's Redirections module or Yoast SEO Premium is active.
 	 */
 	public static function any_active(): bool {
 		foreach ( self::PROVIDERS as $class ) {
@@ -166,7 +168,7 @@ final class RedirectsBackend {
 
 		return new WP_Error(
 			'no_redirect_manager',
-			'No redirect manager is active on this site. Turn on Rank Math → Dashboard → Modules → Redirections, or install and activate the Redirection plugin.'
+			'No redirect manager is active on this site. Turn on Rank Math → Dashboard → Modules → Redirections, activate Yoast SEO Premium, or install and activate the Redirection plugin.'
 		);
 	}
 
@@ -179,7 +181,7 @@ final class RedirectsBackend {
 		return array(
 			'type'        => 'string',
 			'enum'        => self::names(),
-			'description' => '"redirection" (Redirection plugin) or "rank_math" (Rank Math Redirections). Default: the active one (Redirection if both).',
+			'description' => '"redirection" (Redirection plugin), "rank_math" (Rank Math Redirections) or "yoast" (Yoast SEO Premium Redirects). Default: the active one (Redirection, then Rank Math, then Yoast when several are).',
 		);
 	}
 
@@ -192,7 +194,7 @@ final class RedirectsBackend {
 		$schema = RedirectionSupport::rule_schema();
 
 		$schema['code']['enum']        = array_values( array_unique( array_merge( RedirectionSupport::REDIRECT_CODES, RedirectionSupport::ERROR_CODES, RankMathRedirectsSupport::CODES ) ) );
-		$schema['code']['description'] = '301 (default) permanent, 302/307 temporary, 410 gone. Redirection also: 303, 308, 404. Rank Math also: 451.';
+		$schema['code']['description'] = '301 (default) permanent, 302/307 temporary, 410 gone. Redirection also: 303, 308, 404. Rank Math and Yoast also: 451.';
 		$schema['match']               = array(
 			'type'        => 'string',
 			'enum'        => array( 'exact', 'contains', 'start', 'end' ),

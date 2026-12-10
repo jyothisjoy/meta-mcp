@@ -47,7 +47,7 @@ final class UpdateRedirectAbility {
 			'redirects-update',
 			array(
 				'label'               => 'Update Redirect',
-				'description'         => 'Change one redirect rule in the Redirection plugin or Rank Math → Redirections: its source, target, status code, regex flag, matching options, or enable/disable it (title and group are Redirection only). Only the fields you pass change; the rest are kept. E.g. {"id":12,"target":"/rooms-suites/"} retargets a rule. Redirection rules that match on something other than the URL (login state, referrer, cookie...) can only be enabled or disabled here.',
+				'description'         => 'Change one redirect rule in the Redirection plugin, Rank Math → Redirections or Yoast SEO Premium → Redirects: its source, target, status code, regex flag, matching options, or enable/disable it (title and group are Redirection only; Yoast rules cannot be disabled, and the id of a Yoast rule changes with its source). Only the fields you pass change; the rest are kept. E.g. {"id":12,"target":"/rooms-suites/"} retargets a rule. Redirection rules that match on something other than the URL (login state, referrer, cookie...) can only be enabled or disabled here.',
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => $properties,
@@ -151,6 +151,11 @@ final class UpdateRedirectAbility {
 		}
 
 		$fresh = $backend::get_formatted( $id );
+
+		// A Yoast rule's id follows its source: after a source change, the rule update returned is the fresh one.
+		if ( is_wp_error( $fresh ) && isset( $saved ) && is_array( $saved ) ) {
+			$fresh = $saved;
+		}
 
 		return array(
 			'success'  => true,

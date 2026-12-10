@@ -32,7 +32,7 @@ final class DeleteRedirectsAbility {
 			'redirects-delete',
 			array(
 				'label'               => 'Delete Redirects',
-				'description'         => 'Permanently delete redirect rules by id, in the Redirection plugin or Rank Math → Redirections (provider picks one when both are active). There is no trash, so confirm must be true. To stop a rule without losing it, use redirects-update with enabled false instead. Returns the deleted rules so they can be recreated if needed.',
+				'description'         => 'Permanently delete redirect rules by id, in the Redirection plugin, Rank Math → Redirections or Yoast SEO Premium → Redirects (provider picks one when several are active). There is no trash, so confirm must be true. To stop a rule without losing it, use redirects-update with enabled false instead (not possible for Yoast rules). Returns the deleted rules so they can be recreated if needed.',
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(

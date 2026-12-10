@@ -18,7 +18,7 @@ use WP_Error;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Create Redirects - Adds one or more redirect rules in one call, in the Redirection plugin or Rank Math.
+ * Create Redirects - Adds one or more redirect rules in one call, in the Redirection plugin, Rank Math or Yoast SEO Premium.
  */
 final class CreateRedirectsAbility {
 
@@ -44,7 +44,7 @@ final class CreateRedirectsAbility {
 			'redirects-create',
 			array(
 				'label'               => 'Create Redirects',
-				'description'         => 'Add up to 100 redirect rules in one call, to whichever redirect manager the site uses: the Redirection plugin or Rank Math → Redirections (provider picks one when both are active). E.g. [{"source":"/offers-2/","target":"/offers/"}, {"source":"^/bookingstep1\\.en\\.html.*","target":"/rooms-suites/","regex":true}, {"source":"/old-promo/","code":410}]. Every rule is validated first and none are created if any is invalid. A plain source that already has a redirect is an error by default; set on_existing to "update" to retarget the existing rule instead, or "skip" to leave it. Returns the new rules with their ids and the provider used.',
+				'description'         => 'Add up to 100 redirect rules in one call, to whichever redirect manager the site uses: the Redirection plugin, Rank Math → Redirections or Yoast SEO Premium → Redirects (provider picks one when several are active; Yoast rules cannot be created disabled). E.g. [{"source":"/offers-2/","target":"/offers/"}, {"source":"^/bookingstep1\\.en\\.html.*","target":"/rooms-suites/","regex":true}, {"source":"/old-promo/","code":410}]. Every rule is validated first and none are created if any is invalid. A plain source that already has a redirect is an error by default; set on_existing to "update" to retarget the existing rule instead, or "skip" to leave it. Returns the new rules with their ids and the provider used.',
 				'input_schema'        => array(
 					'type'       => 'object',
 					'properties' => array(

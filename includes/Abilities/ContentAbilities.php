@@ -69,6 +69,7 @@ use WP\MCP\Abilities\Polylang\SyncPostTranslationAbility;
 use WP\MCP\Abilities\Redirects\CreateRedirectsAbility;
 use WP\MCP\Abilities\Redirects\DeleteRedirectsAbility;
 use WP\MCP\Abilities\Redirects\ListRedirectsAbility;
+use WP\MCP\Abilities\Redirects\NotFoundLogAbility;
 use WP\MCP\Abilities\Redirects\UpdateRedirectAbility;
 use WP\MCP\Abilities\Revisions\GetRevisionAbility;
 use WP\MCP\Abilities\Revisions\ListRevisionsAbility;
@@ -87,6 +88,7 @@ use WP\MCP\Abilities\Site\UpdateSiteSettingsAbility;
 use WP\MCP\Abilities\Support\AbilityRegistrar;
 use WP\MCP\Abilities\Support\ElementorSupport;
 use WP\MCP\Abilities\Support\LitespeedSupport;
+use WP\MCP\Abilities\Support\NotFoundLogSupport;
 use WP\MCP\Abilities\Support\PolylangSupport;
 use WP\MCP\Abilities\Support\SeoBackend;
 use WP\MCP\Abilities\Support\RedirectsBackend;
@@ -216,6 +218,7 @@ final class ContentAbilities {
 			CreateRedirectsAbility::class,
 			UpdateRedirectAbility::class,
 			DeleteRedirectsAbility::class,
+			NotFoundLogAbility::class,
 		),
 		'custom_code' => array(
 			ListCustomCodeAbility::class,
@@ -484,7 +487,8 @@ final class ContentAbilities {
 				$groups[] = 'seo';
 			}
 
-			if ( $register_inactive || RedirectsBackend::any_active() ) {
+			// The 404 log is read with the redirect tools; a site can log 404s without a redirect manager.
+			if ( $register_inactive || RedirectsBackend::any_active() || NotFoundLogSupport::any_available() ) {
 				$groups[] = 'redirects';
 			}
 

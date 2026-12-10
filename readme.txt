@@ -4,7 +4,7 @@ Tags:              mcp, ai, abilities-api, model-context-protocol, menus, elemen
 Requires at least: 6.9
 Tested up to:      7.0
 Requires PHP:      7.4
-Stable tag:        1.8.1
+Stable tag:        1.8.2
 License:           GPL-2.0-or-later
 License URI:       https://spdx.org/licenses/GPL-2.0-or-later.html
 
@@ -75,6 +75,11 @@ Yes. Those classic menus have their own set of tools, because a menu item stores
 No. The content tools work on any WordPress site. The Elementor and Polylang tools activate only when those plugins are present; call the `content-integrations-status` tool to see what a given site supports.
 
 == Changelog ==
+
+= 1.8.2 =
+* Added `redirects-404-log`: the URLs that answered "page not found", read from Rank Math → 404 Monitor and the Redirection plugin's 404 log (both merged when the site keeps both). One row per URL with its hits, first and last time seen and the latest referrer and user agent; each row says whether a redirect rule already covers it. `unredirected_only` leaves those out, and files, attack probes (wp-login.php, .env...) and wp-admin / wp-content paths are left out unless `include_assets` is true. Read-only.
+* The redirect tools (`redirects-list`, `redirects-create`, `redirects-update`, `redirects-delete`) now also work with Yoast SEO Premium → Redirects: `provider` takes `"yoast"`, and without it the active manager is used (Redirection, then Rank Math, then Yoast). Writes go through Yoast's own redirect manager, so its .htaccess / nginx export stays in step. Yoast rules have no id, hit count or on/off switch: each gets an id derived from its source (it changes when the source changes), and they cannot be created disabled or disabled.
+* `content-integrations-status` reports Yoast SEO Premium redirects, every active redirect manager (`redirects_providers`) and which 404 logs can be read (`not_found_logs`).
 
 = 1.8.1 =
 * Fixed: Elementor Custom Code snippets, headers, footers and popups could stop printing site-wide a day or two after being published, although their settings were unchanged. Elementor Pro prints them only from a saved list (the conditions cache), and rebuilds that list with a query Polylang limits to the current language. Saving any template while a language was selected (the Elementor editor on a translated template, wp-admin with the language filter on) left out every template and snippet in other languages or with no language. Rebuilds made by this plugin now lift that filter.
