@@ -4,7 +4,7 @@ Tags:              mcp, ai, abilities-api, model-context-protocol, menus, elemen
 Requires at least: 6.9
 Tested up to:      7.0
 Requires PHP:      7.4
-Stable tag:        1.8.2
+Stable tag:        1.8.3
 License:           GPL-2.0-or-later
 License URI:       https://spdx.org/licenses/GPL-2.0-or-later.html
 
@@ -75,6 +75,11 @@ Yes. Those classic menus have their own set of tools, because a menu item stores
 No. The content tools work on any WordPress site. The Elementor and Polylang tools activate only when those plugins are present; call the `content-integrations-status` tool to see what a given site supports.
 
 == Changelog ==
+
+= 1.8.3 =
+* `update-media`: after an alt text change, clears Elementor's element cache on every page that shows the image (the page served the old alt text until the cache expired) and lists those pages as `used_in`.
+* Rank Math post type archive titles and descriptions (`pt_<type>_archive_title`, `pt_<type>_archive_description`) are registered as Polylang strings in the group "Rank Math", so each language's archive can have its own (set with `polylang-set-string-translations` or Languages → Translations); the front end shows the current language's text.
+* `content-integrations-status` / `redirects-404-log`: a 404 log that is on but has no table (Rank Math's 404 Monitor switched on without its installer running) now says how to fix it.
 
 = 1.8.2 =
 * Added `redirects-404-log`: the URLs that answered "page not found", read from Rank Math → 404 Monitor and the Redirection plugin's 404 log (both merged when the site keeps both). One row per URL with its hits, first and last time seen and the latest referrer and user agent; each row says whether a redirect rule already covers it. `unredirected_only` leaves those out, and files, attack probes (wp-login.php, .env...) and wp-admin / wp-content paths are left out unless `include_assets` is true. Read-only.

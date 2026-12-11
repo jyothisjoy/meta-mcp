@@ -205,6 +205,10 @@ final class UpdateMediaAbility {
 
 		clean_post_cache( $attachment->ID );
 
+		// Elementor keeps each widget's rendered HTML in _elementor_element_cache (24 h), so a page would go on
+		// showing the old alt text. Clear it on every page whose Elementor data uses this image.
+		$used_in = array_key_exists( 'alt_text', $fields ) ? self::clear_elementor_cache( $attachment->ID ) : array();
+
 		$fresh = get_post( $attachment->ID );
 		$fresh = $fresh instanceof WP_Post ? $fresh : $attachment;
 
@@ -216,7 +220,34 @@ final class UpdateMediaAbility {
 			'title'         => $fresh->post_title,
 			'caption'       => $fresh->post_excerpt,
 			'changed'       => array_keys( $fields ),
+			'used_in'       => $used_in,
 		);
+	}
+
+	/**
+	 * Clears Elementor's element cache on the posts whose Elementor data uses an attachment.
+	 *
+	 * @param int $attachment_id The attachment.
+	 *
+	 * @return int[] The post ids whose cache was cleared (purge these pages).
+	 */
+	private static function clear_elementor_cache( int $attachment_id ): array {
+		global $wpdb;
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_elementor_data' AND ( meta_value LIKE %s OR meta_value LIKE %s ) LIMIT 500",
+				'%' . $wpdb->esc_like( '"id":' . $attachment_id . ',' ) . '%',
+				'%' . $wpdb->esc_like( '"id":"' . $attachment_id . '"' ) . '%'
+			)
+		);
+		$ids = array_values( array_map( 'intval', (array) $ids ) );
+
+		foreach ( $ids as $post_id ) {
+			delete_post_meta( $post_id, '_elementor_element_cache' );
+		}
+
+		return $ids;
 	}
 
 	/**

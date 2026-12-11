@@ -257,6 +257,10 @@ final class ContentAbilities {
 		// tied to the MCP settings: the breaking writes rarely come from MCP.
 		\WP\MCP\Abilities\Support\ConditionsCacheSupport::register();
 
+		// Rank Math's post type archive titles and descriptions as Polylang strings,
+		// so each language's archive (/offer/, /room/) can have its own.
+		\WP\MCP\Abilities\Support\RankMathPolylangStrings::register();
+
 		add_action( 'wp_abilities_api_categories_init', array( AbilityRegistrar::class, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( self::class, 'register_abilities' ) );
 

@@ -150,10 +150,19 @@ final class NotFoundLogSupport {
 		$out = array();
 
 		foreach ( self::names() as $name ) {
+			$enabled      = self::is_enabled( $name );
+			$table        = self::has_table( $name );
 			$out[ $name ] = array(
-				'enabled' => self::is_enabled( $name ),
-				'table'   => self::has_table( $name ),
+				'enabled' => $enabled,
+				'table'   => $table,
 			);
+			if ( $enabled && ! $table ) {
+				// Logging is on but the plugin never created its table (the module was switched on without its
+				// installer running), so nothing is being logged.
+				$out[ $name ]['hint'] = 'rank_math' === $name
+					? 'The 404 Monitor module is on but its table is missing, so nothing is logged: in Rank Math > Dashboard > Modules turn 404 Monitor off and on again (that creates the table).'
+					: 'Redirection logs 404s but its table is missing: open Tools > Redirection once (it finishes its database setup) or run its "Upgrade database".';
+			}
 		}
 
 		return $out;
